@@ -65,10 +65,9 @@ func (c *route53Client) GetHostedZoneID(ctx context.Context, domain string) (*st
 	return nil, fmt.Errorf("no hosted zone found for validation records")
 }
 
-// GetPublicHostedZoneID behaves like GetHostedZoneID but only considers public
-// hosted zones. Amazon-issued ACM certificates are validated over public DNS, so
-// writing the validation record into a private zone (e.g. the most-specific match
-// in split-horizon Route 53) leaves the cert stuck in PENDING_VALIDATION.
+// GetPublicHostedZoneID skips private zones: Amazon-issued ACM certificates are
+// validated over public DNS, so a validation record in a private zone (e.g. the
+// most-specific match in split-horizon Route 53) leaves the cert in PENDING_VALIDATION.
 func (c *route53Client) GetPublicHostedZoneID(ctx context.Context, domain string) (*string, error) {
 	zones, err := c.listHostedZones(ctx)
 	if err != nil {
@@ -82,8 +81,7 @@ func (c *route53Client) GetPublicHostedZoneID(ctx context.Context, domain string
 	return nil, fmt.Errorf("no public Route 53 hosted zone found for %q", domain)
 }
 
-// findHostedZoneID returns the ID of the nearest-ancestor hosted zone (longest
-// matching suffix) for domain. When publicOnly is set, private zones are skipped.
+// findHostedZoneID returns the nearest-ancestor hosted zone (longest matching suffix).
 func findHostedZoneID(zones []types.HostedZone, domain string, publicOnly bool) *string {
 	recParts := strings.Split(domain, ".")
 

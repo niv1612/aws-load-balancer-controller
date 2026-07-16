@@ -122,8 +122,8 @@ func TestGetPublicHostedZoneID(t *testing.T) {
 	}
 }
 
-// TestGetHostedZoneID_UnfilteredReturnsPrivate proves the delete path (unfiltered
-// lookup) still resolves records written into private zones by older controllers.
+// The unfiltered lookup (delete path) must still resolve private zones so legacy
+// records written there can be cleaned up.
 func TestGetHostedZoneID_UnfilteredReturnsPrivate(t *testing.T) {
 	c := newCachedRoute53Client([]types.HostedZone{
 		hostedZone("Z_PUBLIC", "example.com."),
